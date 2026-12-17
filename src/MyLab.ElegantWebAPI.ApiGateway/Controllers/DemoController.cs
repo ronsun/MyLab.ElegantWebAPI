@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
+using MyLab.ElegantWebAPI.ApiGateway.Models.Demo;
 
 namespace MyLab.ElegantWebAPI.ApiGateway.Controllers;
 
 /// <summary>
-/// Demo endpoints for global exception handling.
+/// Demo endpoints for global exception handling and enum documentation.
 /// </summary>
 [ApiController]
 [Route("api/v1/[controller]/[action]")]
@@ -23,5 +24,16 @@ public sealed class DemoController : ControllerBase
         }
 
         return Ok("Everything is fine.");
+    }
+
+    /// <summary>
+    /// Enum documentation demo. See the <see cref="OrderStatus"/> schema in Swagger for each member's value, name and summary.
+    /// </summary>
+    /// <param name="status">The order status.</param>
+    /// <returns>200 with the received status.</returns>
+    [HttpGet]
+    public IActionResult EnumDocumentation(OrderStatus status)
+    {
+        return Ok(status);
     }
 }

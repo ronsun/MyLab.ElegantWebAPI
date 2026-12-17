@@ -1,3 +1,4 @@
+using MyLab.ElegantWebAPI.ApiGateway.Components.Swagger;
 using MyLab.ElegantWebAPI.ApiGateway.Middlewares;
 
 namespace MyLab.ElegantWebAPI.ApiGateway;
@@ -15,10 +16,27 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddControllers();
+        builder.Services.AddSwaggerGen(options =>
+        {
+            var xmlCommentsPath = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml");
+            options.IncludeXmlComments(xmlCommentsPath);
+
+            // Registered after IncludeXmlComments so the enum summary is already set when the member list is appended.
+            options.SchemaFilter<EnumSchemaFilter>(xmlCommentsPath);
+        });
 
         var app = builder.Build();
 
         app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
+
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseSwagger();
+            app.UseSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", app.Environment.ApplicationName);
+            });
+        }
 
         app.MapControllers();
 

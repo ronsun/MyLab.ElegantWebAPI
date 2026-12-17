@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 namespace MyLab.ElegantWebAPI.ApiGateway.Controllers;
 
 /// <summary>
-/// Demo endpoints for global exception handling, API versioning and enum documentation.
+/// Demo endpoints for global exception handling, API versioning, model validation and enum documentation.
 /// </summary>
 [ApiController]
 [Route("api/v1/[controller]/[action]")]
@@ -45,6 +45,17 @@ public sealed class DemoController : ControllerBase
     public IActionResult VersioningV2()
     {
         return Ok("This is next version.");
+    }
+
+    /// <summary>
+    /// Model validation demo.
+    /// </summary>
+    /// <param name="request">The request to validate.</param>
+    /// <returns>200 when the request is valid.</returns>
+    [HttpPost]
+    public IActionResult AdvancedModelValidation(ValidatableModel request)
+    {
+        return Ok();
     }
 
     /// <summary>

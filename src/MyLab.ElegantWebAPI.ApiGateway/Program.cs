@@ -1,4 +1,7 @@
+using Microsoft.AspNetCore.Mvc;
+using MoreNet.Foundation.Conventions;
 using MyLab.ElegantWebAPI.ApiGateway.Components.Swagger;
+using MyLab.ElegantWebAPI.ApiGateway.Constants;
 using MyLab.ElegantWebAPI.ApiGateway.Middlewares;
 using NLog.Web;
 
@@ -20,7 +23,15 @@ public class Program
         builder.Logging.ClearProviders();
         builder.Host.UseNLog();
 
-        builder.Services.AddControllers();
+        builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+        {
+            // Use the same ApiResponse envelope as the exception middleware instead of the default ValidationProblemDetails.
+            options.InvalidModelStateResponseFactory = context =>
+            {
+                var errors = new ValidationProblemDetails(context.ModelState).Errors;
+                return new BadRequestObjectResult(new ApiResponse<IDictionary<string, string[]>>(ApiResponseStatus.InvalidModel, errors));
+            };
+        });
         builder.Services.AddSwaggerGen(options =>
         {
             var xmlCommentsPath = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml");

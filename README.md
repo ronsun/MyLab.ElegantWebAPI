@@ -85,3 +85,19 @@ public sealed class DemoController : ControllerBase
 
 - Add a new version: add an action named `XxxV2` next to `Xxx`, with `[HttpGet($"~/api/v2/[controller]/{nameof(Xxx)}")]`.
 - Retire the old version: delete `Xxx` and rename `XxxV2` to `Xxx`. The route still resolves to `api/v2/[controller]/Xxx`, so v2 clients see no change; only the v1 URL goes away.
+
+### 5. Model validation
+
+- Single-field rules are attributes, including built-in `[Range]`, and custom `[Digits]` from MoreNet.Foundation 1.3.0+).
+- Cross-field rules go in `IValidatableObject.Validate`.
+- Only `[Required]` rejects a missing value; other attributes skip null. So value-type fields are nullable (`int?`), and an optional field simply has no `[Required]`.
+- With `[ApiController]`, an invalid request gets a 400 before the action runs, in the same `ApiResponse` envelope as the exception middleware (`InvalidModelStateResponseFactory` in `Program.cs`):
+
+```json
+{
+  "status": "InvalidModel",
+  "data": {
+    "Quantity": ["The field Quantity must be between 1 and 100."]
+  }
+}
+```

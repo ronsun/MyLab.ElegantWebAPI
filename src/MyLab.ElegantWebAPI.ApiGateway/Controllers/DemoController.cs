@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using MyLab.ElegantWebAPI.ApiGateway.Models.Demo;
+using System.ComponentModel.DataAnnotations;
 
 namespace MyLab.ElegantWebAPI.ApiGateway.Controllers;
 
 /// <summary>
-/// Demo endpoints for global exception handling.
+/// Demo endpoints for global exception handling and enum documentation.
 /// </summary>
 [ApiController]
 [Route("api/v1/[controller]/[action]")]
@@ -23,5 +25,24 @@ public sealed class DemoController : ControllerBase
         }
 
         return Ok("Everything is fine.");
+    }
+
+    /// <summary>
+    /// Enum documentation demo, with one parameter for each way an enum is sent.
+    /// See each enum's schema in Swagger for its members' values, names and summaries.
+    /// </summary>
+    /// <param name="status">A flags enum as one value: several statuses are picked and sent as <c>status=2&amp;status=4</c>, bound to their bitwise OR.</param>
+    /// <param name="statuses">A flags enum as a collection: each picked status is sent as its own value.</param>
+    /// <param name="salesChannel">A non-flags enum as one value: exactly one channel is picked.</param>
+    /// <param name="salesChannels">A non-flags enum as a collection: each picked channel is sent as its own value.</param>
+    /// <returns>200 with the received values.</returns>
+    [HttpGet]
+    public IActionResult EnumDocumentation(
+        [EnumDataType(typeof(OrderStatus))] OrderStatus status,
+        [FromQuery] OrderStatus[] statuses,
+        SalesChannel? salesChannel,
+        [FromQuery] SalesChannel[] salesChannels)
+    {
+        return Ok(new { status, statuses, salesChannel, salesChannels });
     }
 }

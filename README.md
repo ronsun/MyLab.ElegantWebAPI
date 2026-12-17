@@ -9,6 +9,8 @@ dotnet run --project src/MyLab.ElegantWebAPI.ApiGateway
 dotnet test
 ```
 
+Swagger UI (Development only): http://localhost:5193/swagger
+
 ## Design notes
 
 ### 1. Global exception handling
@@ -16,3 +18,37 @@ dotnet test
 - Unhandled exceptions are intercepted in one place (`GlobalExceptionHandlingMiddleware`), so there is no need to repeat `try/catch` everywhere.
 - Action/exception filters and middleware run at different stages of a request. Filters only cover the MVC part (actions, model binding, other filters), while the middleware covers everything registered after it, including other middleware. That is why it is registered first among the app's middleware in `Program.cs`.
 - The client receives a 500 with the common `ApiResponse` envelope (`"status": "UnexpectedException"`) instead of the exception details, so internals are not leaked.
+
+### 2. Swagger
+
+- Convenient for trying out the API during development; it replaces the `.http` file for manual testing, and F5 opens it directly.
+- Enabled only in the Development environment, so it cannot be used to discover the API surface in production.
+- XML comments are the API documentation: `GenerateDocumentationFile` in the csproj makes the compiler write `<assembly>.xml`, and `IncludeXmlComments` in `AddSwaggerGen` loads it.
+- So `<summary>`, `<param>` and `<returns>` on actions, and `<summary>` on model properties, appear in Swagger UI; just write normal XML doc comments, no extra attributes.
+- Warning CS1591 (missing XML comment) keeps every public member documented.
+
+#### Enum documentation
+
+- Swashbuckle documents an enum only as its values, such as `[1, 2, 4]`, so readers cannot tell what each value means.
+- The built-in alternative, `JsonStringEnumConverter`, changes the API contract from integers to strings and still shows no comments.
+- So `Components/Swagger/EnumSchemaFilter` keeps the integers and lists each member's value, name and XML `<summary>` in the enum schema description. A summary can use Markdown, code blocks, `<see cref>` and `<see href>` (see `OrderStatus`):
+
+```text
+Lifecycle status of an order, sent as an integer.
+- `1` = Pending
+  Placed and waiting for payment.
+- `2` = Paid
+  The payment is confirmed and the order is being packed.
+- `4` = Shipped
+  Handed over to the carrier. This is the final status.
+```
+
+- By convention every enum is `[Flags]` with power-of-two values starting at `1` (no zero member), so conditions can combine members with bitwise OR regardless of their meaning, such as `(status & (OrderStatus.Paid | OrderStatus.Shipped)) != 0`. `SalesChannel` is the only non-flags exception, kept to show how a non-flags enum is listed and picked; its values still start at `1`, so `0` never has a meaning.
+- The wire format stays an integer, and a combination is the sum: `6` = Paid | Shipped. The description lists only single members, which is enough as documentation.
+
+#### Enum parameters
+
+- Swagger UI shows an enum query parameter as a single-select list, so a flags combination such as `Paid | Shipped` (`6`) cannot be picked at all.
+- `Components/Swagger/FlagsEnumParameterFilter` turns a `[Flags]` enum parameter into a multi-select list. The picked members are sent as `status=2&status=4`, which the default model binding already combines into `6`, so the API itself does not change.
+- Collections such as `OrderStatus[]` and `SalesChannel[]` are already multi-select lists, sent as repeated values. A non-flags enum stays a single-select list, and a nullable one such as `SalesChannel?` binds to `null` when nothing is picked.
+- `Demo/EnumDocumentation` shows all four cases.

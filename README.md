@@ -52,3 +52,9 @@ Lifecycle status of an order, sent as an integer.
 - `Components/Swagger/FlagsEnumParameterFilter` turns a `[Flags]` enum parameter into a multi-select list. The picked members are sent as `status=2&status=4`, which the default model binding already combines into `6`, so the API itself does not change.
 - Collections such as `OrderStatus[]` and `SalesChannel[]` are already multi-select lists, sent as repeated values. A non-flags enum stays a single-select list, and a nullable one such as `SalesChannel?` binds to `null` when nothing is picked.
 - `Demo/EnumDocumentation` shows all four cases.
+
+### 3. Logger
+
+- NLog replaces the default logging providers, so every `ILogger<T>` writes through NLog (configured in `nlog.config`).
+- Logs go to the console and to one file per day (`logs/yyyy-MM-dd.log` next to the app binaries), with exception details included.
+- Each line contains the request's `traceId`, which matches the `traceId` in the ProblemDetails response, so an error reported by a client can be found in the log.

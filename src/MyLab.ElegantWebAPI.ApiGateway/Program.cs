@@ -1,5 +1,6 @@
 using MyLab.ElegantWebAPI.ApiGateway.Components.Swagger;
 using MyLab.ElegantWebAPI.ApiGateway.Middlewares;
+using NLog.Web;
 
 namespace MyLab.ElegantWebAPI.ApiGateway;
 
@@ -14,6 +15,10 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+
+        // Replace the default providers so every ILogger<T> is written by NLog (configured in nlog.config).
+        builder.Logging.ClearProviders();
+        builder.Host.UseNLog();
 
         builder.Services.AddControllers();
         builder.Services.AddSwaggerGen(options =>

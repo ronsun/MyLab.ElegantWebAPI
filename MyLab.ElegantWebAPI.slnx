@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MyLab.ElegantWebAPI.ApiGateway/MyLab.ElegantWebAPI.ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MyLab.ElegantWebAPI.ApiGateway.IntegrationTests/MyLab.ElegantWebAPI.ApiGateway.IntegrationTests.csproj" />
+    <Project Path="tests/MyLab.ElegantWebAPI.ApiGateway.UnitTests/MyLab.ElegantWebAPI.ApiGateway.UnitTests.csproj" />
+  </Folder>
+</Solution>

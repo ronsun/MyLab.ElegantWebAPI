@@ -43,3 +43,9 @@ Lifecycle status of an order.
 
 - By convention every enum is `[Flags]` with power-of-two values starting at `1` (no zero member), so conditions can combine members with bitwise OR regardless of their meaning, such as `(status & (OrderStatus.Paid | OrderStatus.Shipped)) != 0`.
 - The wire format stays an integer, and a combination is the sum: `6` = Paid | Shipped. The description lists only single members, which is enough as documentation.
+
+### 3. Logger
+
+- NLog replaces the default logging providers, so every `ILogger<T>` writes through NLog (configured in `nlog.config`).
+- Logs go to the console and to one file per day (`logs/yyyy-MM-dd.log` next to the app binaries), with exception details included.
+- Each line contains the request's `traceId`, which matches the `traceId` in the ProblemDetails response, so an error reported by a client can be found in the log.

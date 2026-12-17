@@ -4,7 +4,7 @@ using MyLab.ElegantWebAPI.ApiGateway.Models.Demo;
 namespace MyLab.ElegantWebAPI.ApiGateway.Controllers;
 
 /// <summary>
-/// Demo endpoints for global exception handling and enum documentation.
+/// Demo endpoints for global exception handling, API versioning and enum documentation.
 /// </summary>
 [ApiController]
 [Route("api/v1/[controller]/[action]")]
@@ -24,6 +24,26 @@ public sealed class DemoController : ControllerBase
         }
 
         return Ok("Everything is fine.");
+    }
+
+    /// <summary>
+    /// Version 1 of the versioning demo, served at <c>api/v1/Demo/Versioning</c>.
+    /// </summary>
+    /// <returns>200 with the current version message.</returns>
+    [HttpGet]
+    public IActionResult Versioning()
+    {
+        return Ok("This is current version.");
+    }
+
+    /// <summary>
+    /// Version 2 of the versioning demo, served at <c>api/v2/Demo/Versioning</c>.
+    /// </summary>
+    /// <returns>200 with the next version message.</returns>
+    [HttpGet($"~/api/v2/[controller]/{nameof(Versioning)}")]
+    public IActionResult VersioningV2()
+    {
+        return Ok("This is next version.");
     }
 
     /// <summary>

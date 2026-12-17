@@ -49,3 +49,30 @@ Lifecycle status of an order.
 - NLog replaces the default logging providers, so every `ILogger<T>` writes through NLog (configured in `nlog.config`).
 - Logs go to the console and to one file per day (`logs/yyyy-MM-dd.log` next to the app binaries), with exception details included.
 - Each line contains the request's `traceId`, which matches the `traceId` in the ProblemDetails response, so an error reported by a client can be found in the log.
+
+### 4. API versioning
+
+- No package: the version is simply part of the route, which keeps the code cleaner.
+- Multiple versions run side by side while staying easy to maintain: the controller route carries the current version, and a new version of an action sits next to the old one with its own route.
+- The new version's action method name is "dirty" (e.g. `VersioningV2`), but its route uses the correct clean name, so retiring the old version is easy and causes no breaking changes for clients of the new version.
+
+```csharp
+[Route("api/v1/[controller]/[action]")]
+public sealed class DemoController : ControllerBase
+{
+    [HttpGet]
+    public IActionResult Versioning() // GET api/v1/Demo/Versioning
+    {
+        // ...
+    }
+
+    [HttpGet($"~/api/v2/[controller]/{nameof(Versioning)}")]
+    public IActionResult VersioningV2() // GET api/v2/Demo/Versioning
+    {
+        // ...
+    }
+}
+```
+
+- Add a new version: add an action named `XxxV2` next to `Xxx`, with `[HttpGet($"~/api/v2/[controller]/{nameof(Xxx)}")]`.
+- Retire the old version: delete `Xxx` and rename `XxxV2` to `Xxx`. The route still resolves to `api/v2/[controller]/Xxx`, so v2 clients see no change; only the v1 URL goes away.

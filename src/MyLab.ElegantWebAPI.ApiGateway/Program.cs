@@ -1,3 +1,5 @@
+using MyLab.ElegantWebAPI.ApiGateway.Middlewares;
+
 namespace MyLab.ElegantWebAPI.ApiGateway;
 
 /// <summary>
@@ -15,6 +17,8 @@ public class Program
         builder.Services.AddControllers();
 
         var app = builder.Build();
+
+        app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
         app.MapControllers();
 
